@@ -12,13 +12,66 @@ class Vehicle {
     // pour arrival
     this.rayonZoneDeFreinage = 100;
 
-    // pour comportement wander
-    // pour comportement wander
     this.distanceCercle = 150;
     this.wanderRadius = 50;
     this.wanderTheta = -Math.PI / 2;
     this.displaceRange = 0.3;
 
+    /** Largeur zone d’évitement (même principe que `Boid.avoid`) */
+    this.largeurZoneEvitementDevantVaisseau = this.r / 2;
+  }
+
+  getObstacleLePlusProche(obstacles) {
+    if (!obstacles || obstacles.length === 0) return undefined;
+    let plusPetiteDistance = Infinity;
+    let obstacleLePlusProche;
+    for (const o of obstacles) {
+      const d = this.pos.dist(o.pos);
+      if (d < plusPetiteDistance) {
+        plusPetiteDistance = d;
+        obstacleLePlusProche = o;
+      }
+    }
+    return obstacleLePlusProche;
+  }
+
+  /** Comportement type Boid.avoid : obstacles = { pos, r }[] */
+  avoidObstacles(obstacles) {
+    if (!obstacles || obstacles.length === 0) {
+      return createVector(0, 0);
+    }
+    const ahead = this.vel.copy().mult(30);
+    const pointAuBoutDeAhead = p5.Vector.add(this.pos, ahead);
+    const ahead2 = this.vel.copy().mult(15);
+    const pointAuBoutDeAhead2 = p5.Vector.add(this.pos, ahead2);
+
+    const obstacleLePlusProche = this.getObstacleLePlusProche(obstacles);
+    if (obstacleLePlusProche === undefined) {
+      return createVector(0, 0);
+    }
+
+    let distance = obstacleLePlusProche.pos.dist(pointAuBoutDeAhead);
+    let distance2 = obstacleLePlusProche.pos.dist(pointAuBoutDeAhead2);
+    let distance3 = obstacleLePlusProche.pos.dist(this.pos);
+
+    let pointLePlusProche = pointAuBoutDeAhead;
+
+    if (distance2 < distance) {
+      distance = distance2;
+      pointLePlusProche = pointAuBoutDeAhead2;
+    }
+
+    if (distance3 < distance) {
+      distance = distance3;
+      pointLePlusProche = this.pos;
+    }
+
+    if (distance < obstacleLePlusProche.r + this.largeurZoneEvitementDevantVaisseau) {
+      const force = p5.Vector.sub(pointLePlusProche, obstacleLePlusProche.pos);
+      force.setMag(this.maxForce / 2);
+      return force;
+    }
+    return createVector(0, 0);
   }
 
   // Permet de rester dans les limites d'une zone rectangulaire.
@@ -44,7 +97,6 @@ class Vehicle {
 
     // si le véhicule est trop à gauche ou trop à droite
     if (this.pos.x < xBordGauche) {
-      // 
       vitesseDesiree = createVector(this.maxSpeed, this.vel.y);
     } else if (this.pos.x > xBordDroite) {
       vitesseDesiree = createVector(-this.maxSpeed, this.vel.y);

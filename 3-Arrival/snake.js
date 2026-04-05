@@ -10,16 +10,16 @@ class HeadSnake extends Vehicle {
   constructor(x, y) {
     super(x, y);
     this.r = 12; // légèrement plus petite que la tête normale
-    this.tongueTime = 0; // Tracker pour la langue
+    this.largeurZoneEvitementDevantVaisseau = this.r / 2;
+    this.tongueTime = 0;
     this.tongueActive = false;
-    this.tonguePhase = 0; // Phase d'animation de la langue (0-1)
+    this.tonguePhase = 0;
   }
 
   // Mettre à jour l'état de la langue
   updateTongue() {
-    this.tongueTime += deltaTime / 1000; // En secondes
-    
-    // Toutes les 3 secondes, activer la langue pour 0.5 secondes
+    this.tongueTime += deltaTime / 1000;
+
     if (this.tongueTime >= 3) {
       this.tongueActive = true;
       this.tonguePhase = 0;
@@ -27,7 +27,7 @@ class HeadSnake extends Vehicle {
     }
     
     if (this.tongueActive) {
-      this.tonguePhase += deltaTime / 500; // Animation de 0.5s
+      this.tonguePhase += deltaTime / 500;
       if (this.tonguePhase > 1) {
         this.tongueActive = false;
       }
@@ -35,16 +35,18 @@ class HeadSnake extends Vehicle {
   }
 
   show() {
-    stroke("red"); // Rouge clair pour la tête
-    strokeWeight(2);
-    fill("red"); // Rouge pour la tête
     push();
     translate(this.pos.x, this.pos.y);
-    rotate(this.vel.heading());
-    triangle(-this.r, -this.r / 2, -this.r, this.r / 2, this.r, 0);
+    const hd = this.vel.magSq() > 1e-8 ? this.vel.heading() : 0;
+    rotate(hd);
+    stroke(0, 85, 40);
+    strokeWeight(2);
+    fill(0, 85, 92);
+    circle(0, 0, this.r * 2);
+    fill(0, 0, 100);
+    circle(this.r * 0.38, -this.r * 0.2, this.r * 0.28);
     pop();
-    
-    // Dessiner la langue fourchue
+
     this.drawTongue();
   }
 
@@ -54,22 +56,13 @@ class HeadSnake extends Vehicle {
       translate(this.pos.x, this.pos.y);
       rotate(this.vel.heading());
       
-      // Animation sinusoidale de la langue
       let tongueLength = 30 + sin(this.tonguePhase * PI) * 20;
-      
-      // Couleur jaune semi-transparente (HSB : hue=60 = jaune, saturation=100, brightness=100, alpha=180)
       stroke(60, 100, 100, 180);
       strokeWeight(3);
       
-      // Langue fourchue - deux branches
-      let forkAngle = 0.4; // Angle entre les deux branches
-      
-      // Branche gauche
+      let forkAngle = 0.4;
       line(0, -5, tongueLength * cos(-forkAngle), tongueLength * sin(-forkAngle) - 5);
-      // Branche droite
       line(0, 5, tongueLength * cos(forkAngle), tongueLength * sin(forkAngle) + 5);
-      
-      // Pointe de la langue
       fill("yellow");
       noStroke();
       circle(tongueLength * cos(0), tongueLength * sin(0), 3);
