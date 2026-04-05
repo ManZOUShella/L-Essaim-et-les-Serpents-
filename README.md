@@ -1,6 +1,6 @@
 # Projet steering — L’Essaim et les Serpents 
 
-Ouvrir **`3-Arrival/index.html`** dans le navigateur (Live Server ou fichier local).
+Ouvrir **`index.html`** à la **racine du dépôt** (Live Server sur le dossier du repo, ou double-clic). Un raccourci redirige depuis `3-Arrival/index.html`.
 Youtube: https://youtu.be/oSNBW_i9Irw
 
 ---

@@ -95,7 +95,9 @@ Corps des serpents : `HeadSnake` et `BodySegment` dans `snake.js` sont des sous-
 
 ---
 
-## 6. Ordre de chargement des scripts (`index.html`)
+## 6. Ordre de chargement des scripts
+
+Fichier **`index.html`** à la **racine du dépôt**, avec `<base href="3-Arrival/">` pour résoudre scripts, CSS et `./assets/` vers le dossier `3-Arrival/`.
 
 `vehicle.js` → `snake.js` → `snakeWander.js` → `snakeJoueur.js` → `boid.js` → `boidsSouris.js` → `sketch.js`
 
