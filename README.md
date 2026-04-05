@@ -1,6 +1,7 @@
 # Projet steering — L’Essaim et les Serpents 
 
 Ouvrir **`3-Arrival/index.html`** dans le navigateur (Live Server ou fichier local).
+Youtube: https://youtu.be/oSNBW_i9Irw
 
 ---
 
